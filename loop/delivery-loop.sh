@@ -764,7 +764,7 @@ lock_holder_is_alive() {
   if [ -z "$snapshot" ]; then
     # No snapshot was recorded, so the holder is a loop from before this change. `delivery-loop\.`
     # covers `delivery-loop.sh` and either mktemp flavour's name.
-    printf '%s\n' "$cmd" | grep -q 'delivery-loop\.'
+    grep -q 'delivery-loop\.' <<<"$cmd"
   else
     case "$cmd" in *"$snapshot"*) true ;; *) false ;; esac
   fi
@@ -1846,8 +1846,8 @@ hit_usage_limit() {
   [ -s "$json_file" ] || return 1
   [ "$(jq -r '.is_error // false' "$json_file" 2>/dev/null)" = "true" ] || return 1
   [ "$(jq -r '.api_error_status // 0' "$json_file" 2>/dev/null)" = "429" ] && return 0
-  jq -r '.result // ""' "$json_file" 2>/dev/null \
-    | grep -qiE 'usage limit|session limit|rate limit|quota|too many requests|429'
+  grep -qiE 'usage limit|session limit|rate limit|quota|too many requests|429' \
+    < <(jq -r '.result // ""' "$json_file" 2>/dev/null)
 }
 
 # ---------------------------------------------------------------------------- verify and prove

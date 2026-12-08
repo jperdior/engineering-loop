@@ -50,6 +50,8 @@ analysis and 2-3 alternative designs with trade-offs.
    Do not create any file, do not read context, do not proceed until the branch is a `feat-*` branch.
 1. **Load context**: read the task description, then the host's root `AGENTS.md` / `CLAUDE.md` and the nearest one to each area the change touches. Identify which modules, packages and apps are affected, and follow every pointer those files give. A spec that silently contradicts a rule the host has written down is a **Critical** finding.
 
+   If the host keeps a **lessons file** (known pitfalls, past corrections) or a catalogue of domain rules, the root doc names it: read it before designing, and check every entry for the areas affected. A spec that repeats a recorded pitfall, or contradicts or duplicates a recorded rule, is a **Critical** finding. For a spec with UI work, read the host's **design-system rules** too.
+
    Then read **the host's skill index** — the skills this repository has written for building in it, which the phases will name (step 8). It is, in order of preference:
    - the router or index table in the root `AGENTS.md` / `CLAUDE.md` that maps kinds of task to `SKILL.md` files, when the host keeps one;
    - otherwise the `description:` line of every `.claude/skills/*/SKILL.md`.

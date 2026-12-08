@@ -22,6 +22,8 @@ the finding says the rule was inferred.
       internals
 - [ ] Interfaces live where the host says, implementations where the host says
 - [ ] No new coupling between components the host documents as independent
+- [ ] Messages crossing a module boundary carry primitives and shared identifiers, never the
+      producer's internal types
 
 ## Security
 
@@ -30,7 +32,8 @@ the finding says the rule was inferred.
 - [ ] No injection surface introduced (SQL, command, template, path traversal)
 - [ ] No credentials, tokens or keys hard-coded, logged or committed
 - [ ] No PII in logs or error messages
-- [ ] Error responses disclose no more than they must
+- [ ] Error responses disclose no more than they must; authentication flows never reveal whether
+      an account exists
 
 ## Data Integrity
 
@@ -38,6 +41,25 @@ the finding says the rule was inferred.
 - [ ] Every migration has a working rollback, or documents why it cannot
 - [ ] Retried and asynchronous work is idempotent
 - [ ] Concurrent access to shared state is accounted for
+- [ ] One aggregate (one consistency boundary) written per transaction, where the host models
+      aggregates
+
+## API
+
+- [ ] Responses are explicit DTOs or read models, never internal entities
+- [ ] Status codes match the action — 201 on create, 200 on read, 204 on an empty success — unless
+      the host documents otherwise
+- [ ] Every new or changed endpoint carries the host's API documentation convention (annotation,
+      schema entry), where the host has one
+
+## UI (when the diff touches UI code)
+
+- [ ] Server/client boundary explicit where the framework has one; each client component justified
+- [ ] The host's design-system tokens used; no hard-coded colours or sizes
+- [ ] No hard-coded user-facing string where the host localises its UI
+- [ ] API calls through the host's typed client where it has one, never a raw request
+- [ ] Dialogs submit on Cmd/Ctrl+Enter and close on Escape
+- [ ] Loading, error and empty states present
 
 ## Code Quality
 
@@ -45,6 +67,8 @@ the finding says the rule was inferred.
 - [ ] No logic duplicated from a place that already has it
 - [ ] Error paths handled, not swallowed
 - [ ] No debug output, temporary logging or scratch files left behind
+- [ ] No untyped escape hatch (`any`, unchecked casts) where the host's language is typed
+- [ ] No one-letter names outside a conventional short scope
 
 ## Tests
 
@@ -62,7 +86,12 @@ the finding says the rule was inferred.
 - [ ] No database column or table renamed or removed (additive only)
 - [ ] No exported type or function signature broken
 - [ ] No configuration key renamed without a fallback
+- [ ] No service or container identifier renamed
 - [ ] Deprecation path documented where a break was unavoidable
+
+## Lessons
+
+- [ ] No entry of the host's lessons file is repeated by the diff
 
 ## Documentation
 

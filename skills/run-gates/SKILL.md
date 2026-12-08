@@ -104,6 +104,11 @@ container to drop, a fixture to remove), run it as soon as the results are colle
 fail, before you report or fix anything. A gate run that leaves the host's stack up is an
 incomplete gate run. Hosts whose gates need no teardown skip this step.
 
+When a gate started anything, confirm afterwards that nothing leaked: list what is still running —
+the host's documented status command, else its container or process listing (`docker ps`, `jobs`)
+filtered to this worktree — and check that no stack, container or process this run started is in
+it. Anything left is torn down now, and the report says so.
+
 ### 6. Report
 
 A compact table of gate → PASS/FAIL with evidence, plus the diff scope line.
@@ -113,7 +118,8 @@ A compact table of gate → PASS/FAIL with evidence, plus the diff scope line.
 - **Never** claim PASS without fresh output from the current run.
 - **Never** substitute your own command for one the host declared, or skip a declared gate
   because the diff "cannot" affect it.
-- **Never** finish while a stack this run started is still up.
+- **Never** finish while a stack this run started is still up — checked by listing, not assumed
+  from the teardown's exit code.
 
 ## Output
 
@@ -122,5 +128,5 @@ Verification gate ({N} gates from the spec's ## Gates)
   diff: {M} files changed vs {base}
   make lint                     PASS
   make test                     PASS ({K} tests)
-  teardown                      none required
+  teardown                      none required (nothing left running)
 ```

@@ -118,8 +118,9 @@ Two are worth naming as habits rather than as paths:
 
 - **A status or roadmap doc is the row people forget.** It is the only source of truth for what
   exists. A stale ✅ sends the next person to build something twice; a stale ⬜ sends them to
-  re-plan something already merged. When a status changes, update the row itself, **every other
-  row that named it as a dependency**, and any open question the work resolved.
+  re-plan something already merged. When a status changes, update the row itself — with what
+  actually shipped, not what was planned, and a link to its spec — **every other row that named it
+  as a dependency**, and any open question the work resolved.
 - **The spec** — record the phase's completion in its Changelog.
 
 ### Step 5 — Check the root doc's own index

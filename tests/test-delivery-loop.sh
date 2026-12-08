@@ -366,16 +366,16 @@ telem="$(cat "$(statedir)/telemetry/fixture/PR-1.md" 2>/dev/null || true)"
 # shellcheck disable=SC2012
 if [ "$(printf '%s\n' "$telem" | grep -c '^| Phase ')" = 3 ] \
    && [ "$(printf '%s\n' "$telem" | grep -c '^| closing:')" = 3 ] \
-   && printf '%s' "$telem" | grep -q "| context |" \
-   && printf '%s' "$telem" | grep -q "| PR | #" \
-   && ! git -C "$REPO" ls-tree -r --name-only feat-one | grep -q 'telemetry'; then pass
+   && grep -q "| context |" <<<"$telem" \
+   && grep -q "| PR | #" <<<"$telem" \
+   && ! grep -q 'telemetry' < <(git -C "$REPO" ls-tree -r --name-only feat-one); then pass
 else fail "telemetry: $telem; state: $(find "$(statedir)" -maxdepth 1 | tr "\n" " ")"; fi
 
 # The engine writes nothing into the repository for its own sake. The branch holds the spec and the
 # work; the main checkout is clean; the only local trace is an entry in the uncommitted exclude file.
 CASE="the loop commits nothing of itself and leaves the checkout clean"
 if [ -z "$(git -C "$REPO" status --porcelain)" ] \
-   && ! git -C "$REPO" ls-tree -r --name-only feat-one | grep -qE '^\.loop/|telemetry' \
+   && ! grep -qE '^\.loop/|telemetry' < <(git -C "$REPO" ls-tree -r --name-only feat-one) \
    && grep -qx '.claude/worktrees/' "$REPO/.git/info/exclude"; then pass
 else fail "status: $(git -C "$REPO" status --porcelain | tr '\n' ' '); tree: $(git -C "$REPO" ls-tree -r --name-only feat-one | tr '\n' ' ')"; fi
 
@@ -385,8 +385,8 @@ fresh alarm
 telem="$(SESSION_CONTEXT_ALARM=5000 run_loop && cat "$(statedir)/telemetry/fixture/PR-1.md" 2>/dev/null)"
 if [ "$(ticks 'PR 1' feat-one)" = 1 ] \
    && grep -q "Phase 1: context 9212 exceeds SESSION_CONTEXT_ALARM=5000" "$TMP/err" \
-   && printf '%s' "$telem" | grep -q '^| context alarm | 5000 |' \
-   && printf '%s' "$telem" | grep -q '^| Phase 1 | 43 | 9212 ⚠ | '; then pass
+   && grep -q '^| context alarm | 5000 |' <<<"$telem" \
+   && grep -q '^| Phase 1 | 43 | 9212 ⚠ | ' <<<"$telem"; then pass
 else fail "$(grep -c SESSION_CONTEXT_ALARM "$TMP/err") alarm lines: $(tail -2 "$TMP/err"); $(printf '%s' "$telem" | grep '^| Phase 1')"; fi
 
 # Unset, the alarm is half the model's window, read from the session's own result: a fixed token
@@ -395,8 +395,8 @@ CASE="with no alarm set, the alarm is half the model window"
 fresh alarmhalf
 telem="$(run_loop && cat "$(statedir)/telemetry/fixture/PR-1.md" 2>/dev/null)"
 if ! grep -qE "exceeds" "$TMP/err" \
-   && printf '%s' "$telem" | grep -q "^| context alarm | half the model window |" \
-   && printf '%s' "$telem" | grep -q '^| Phase 1 | 43 | 9212 | '; then pass
+   && grep -q "^| context alarm | half the model window |" <<<"$telem" \
+   && grep -q '^| Phase 1 | 43 | 9212 | ' <<<"$telem"; then pass
 else fail "alarm lines: $(grep -c exceeds "$TMP/err"); $(printf '%s' "$telem" | grep -E 'alarm|^\| Phase 1')"; fi
 
 # A session cannot see its context, so telling it a budget is an instruction with nothing to
@@ -611,7 +611,7 @@ set +e
 set -e
 archived_ledger="$(git -C "$REPO" show feat-one:.ai/specs/implemented/fixture.md 2>/dev/null | grep '^- \[x\] \*\*PR 1\*\*' || true)"
 if [ "$rc" = 0 ] && ! grep -q "ESCALATE" "$TMP/err" \
-   && [ -n "$archived_ledger" ] && printf '%s' "$archived_ledger" | grep -q ' → .* (#'; then pass
+   && [ -n "$archived_ledger" ] && grep -q ' → .* (#' <<<"$archived_ledger"; then pass
 else fail "exit $rc, ledger: ${archived_ledger:-<none at implemented/>}: $(tail -2 "$TMP/err")"; fi
 
 # The same state a crash between the closing session's push and the record stage leaves behind: the
@@ -1775,7 +1775,7 @@ set -e
 if [ "$rc" = 5 ] && [ -n "$paused_id" ] && [ "$rc2" = 0 ] \
    && [ "$(resumed)" = "$paused_id" ] \
    && [ "$(ticks 'PR 1' feat-one)" = 1 ] \
-   && git -C "$REPO" ls-tree -r --name-only feat-one | grep -q '^carried-over\.txt$'; then pass
+   && grep -q '^carried-over\.txt$' < <(git -C "$REPO" ls-tree -r --name-only feat-one); then pass
 else fail "paused $rc, re-run $rc2, resumed '$(resumed)' want '$paused_id': $(tail -3 "$TMP/err")"; fi
 
 # The loop's own settings and its two credentials live in a gitignored file, so a worktree never has
