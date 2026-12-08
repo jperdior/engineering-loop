@@ -59,6 +59,9 @@ base).
 
    ## Checklist
    - [ ] Follows the conventions in the root AGENTS.md and the one nearest the changed code
+   - [ ] No import across a boundary the host's conventions forbid
+   - [ ] Schema migrations, if any, reviewed — forward and rollback both correct
+   - [ ] Generated artifacts, if the host commits any, regenerated and committed with their source
    - [ ] No credentials, tokens or secrets committed
    - [ ] Docs updated for every directory this branch touched (`/sync-context-docs`)
    EOF
@@ -72,6 +75,9 @@ base).
    `feature` / `bug` / `refactor` / `security` / `documentation`). A label the repository does
    not define is skipped silently — **never** create one, and never let a missing label fail the
    PR. If the PR is already open, say which labels were applied and which were skipped.
+   When the repository defines QA labels (such as `needs-qa` / `skip-qa`), apply exactly one:
+   the needs-QA label when the change has behaviour a person should exercise by hand, the skip
+   label when it has none (docs, tests, internal refactors).
 6. **Report** the PR URL.
 
 ## PR Title Convention

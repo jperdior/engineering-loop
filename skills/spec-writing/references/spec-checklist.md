@@ -21,6 +21,8 @@
 - [ ] Every unit of state is placed in a module that owns it
 - [ ] No cross-boundary interaction by a route the host forbids
 - [ ] The design follows the layout the host already uses for this kind of code
+- [ ] Application logic depends on interfaces (ports), not on concrete infrastructure
+- [ ] No entry of the host's lessons file is repeated
 
 ## 3. Data & Security
 
@@ -35,6 +37,7 @@
 - [ ] Read paths return read models, not internal entities
 - [ ] Anything retried is idempotent
 - [ ] Errors are typed and surfaced deliberately, not swallowed
+- [ ] Commands are named in the imperative, events in the past tense, where the host uses them
 
 ## 5. API & UI
 

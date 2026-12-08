@@ -156,7 +156,17 @@ directly:
   declare. Where they are silent, follow the shape of the surrounding code.
 - **Tests as the host's conventions name them** — the framework, the location and the level the
   host documents, not a convention imported from elsewhere. Every behaviour this phase adds is
-  covered.
+  covered. No end-to-end or browser test per feature unless the host's conventions or the spec's
+  Integration Coverage ask for one: where the host keeps one, its e2e suite is a shared journey.
+- **Generated artifacts travel with their source.** When the phase changes the source of something
+  the host generates and commits (an API schema, a typed client, generated types), run the host's
+  regeneration command, commit the result in the same phase commit, and confirm a second
+  regeneration leaves no diff — the host's drift check, where it names one.
+- **Schema migrations are read before they are committed.** A generated migration carries this
+  phase's change and nothing else; unrelated churn is trimmed, and the rollback is checked.
+- **User-facing strings are localised before DONE.** Where the host localises its UI, every string
+  the phase adds goes through its catalogs (and its translation skill, where it routes one) before
+  the implementer reports `DONE`; a hard-coded literal in a localised surface is not done.
 - **Build only this phase.** Work belonging to a later phase is out of scope, however small it
   looks; the next phase gets its own fresh implementer.
 
@@ -189,9 +199,12 @@ test's complete output and nothing else added; rounds 4–5 dispatch a fresh imp
 capable model available, briefed with the phase and the failure. Every round ends with a scoped
 re-check: re-run the failing targeted tests on the fix diff — never the full gates. Never fix
 findings yourself in the controller session — the implementer that has the context fixes them. At
-the cap, stop: report the failing test, the five attempts and what each changed, and hand the
-decision to the user. Under the loop, fix and re-run the failing tests yourself; a test you cannot
-turn green is an `ESCALATE`.
+the cap, rule on what remains. A failing test, a red gate, or a Critical or High finding is
+load-bearing: stop, report it, the five attempts and what each changed, and hand the decision to
+the user. A Medium or Low finding may be **parked with a ruling** — what it is, why it does not
+block this PR, where it goes next — written under `## Progress` notes and listed in the report.
+Under the loop, fix and re-run the failing tests yourself; a test you cannot turn green is an
+`ESCALATE`.
 
 The same loop, with the same cap, handles a red full gate after all phases (step 3 below): each
 round re-runs only the failing gate's targeted slice while fixing, and the full gates once more when
@@ -285,5 +298,5 @@ is listed by count and severity, never folded into `clean`.
 If autonomous (the user said "implement all phases without stopping"), proceed without asking.
 Autonomous mode skips **routine confirmations only** (the end-of-phase "proceed?" pause). It does
 **not** suppress an escalation: a failed precondition, an unresolved cross-phase conflict from the
-pre-flight scan, a BLOCKED implementer report, or a fix loop that hits its round cap still stops the
-run and goes to the user.
+pre-flight scan, a BLOCKED implementer report, or a fix loop that hits its round cap on a
+load-bearing failure still stops the run and goes to the user.

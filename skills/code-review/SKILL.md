@@ -15,7 +15,8 @@ description: "Review code changes (PR, diff, branch, commit) against the host re
 Where this skill needs a way of working, it takes, in order: the skill the host's root `AGENTS.md` /
 `CLAUDE.md` routes that job to; else a skill in your own skill list that does it; else the steps here.
 
-- **One response, three reviewers.** Dispatch the reviewer agents in a single response, so they
+- **One response, every reviewer.** Dispatch the reviewer agents — three, four when the diff
+  touches UI code — in a single response, so they
   run in parallel. Then **stop**: your harness wakes you when each one returns. Never arm a sleep,
   a timer or a background "wait for the reviewers" command, and never re-arm one — polling costs
   wall clock, tells you nothing the arriving result would not, and leaves timers draining into the
@@ -48,27 +49,31 @@ Produce categorised findings (Critical / High / Medium / Low) with `file:line`, 
    by the directory that governs them.
 2. **Context**: read the root `AGENTS.md` / `CLAUDE.md` and the nearest one to each changed
    directory. If the change references a spec under `.ai/specs/`, read it — including its
-   Integration Coverage section.
-3. **Parallel review**: spawn the three reviewer agents (below) in one response. They analyse
-   the diff statically; no gate runs yet.
+   Integration Coverage section. If the host keeps a lessons file (known pitfalls, past
+   corrections) or design-system rules, the root doc names them: read them too.
+3. **Parallel review**: spawn the reviewer agents (below) in one response. They analyse the diff
+   statically; no gate runs yet.
 4. **Backward-compatibility gate**: check every change for contract-surface impact. Flag a break
    as **Critical** unless a deprecation path is provided.
 5. **Checklist**: apply [references/review-checklist.md](references/review-checklist.md). Flag
    with severity + file + line + fix.
-6. **Merge findings**: combine the reviewers' findings + the BC gate + the checklist.
+6. **Lessons**: check every entry of the host's lessons file against the diff; a change that
+   repeats a recorded pitfall is a finding citing the lesson's id.
+7. **Merge findings**: combine the reviewers' findings + the BC gate + the checklist + the lessons.
    Deduplicate — the same `file:line` reported by several agents keeps the highest severity.
-7. **Fix wave**, when findings call for one: apply it (one wave, verified finding by finding, as
+8. **Fix wave**, when findings call for one: apply it (one wave, verified finding by finding, as
    **Acting on a finding** says) with only the targeted tests each fix reaches.
-8. **Verification gate**: run `/run-gates` once, over the tree as it now stands — after the fix
-   wave, or straight after step 6 when nothing was fixed. When the caller runs the full gates itself
+9. **Verification gate**: run `/run-gates` once, over the tree as it now stands — after the fix
+   wave, or straight after step 7 when nothing was fixed. When the caller runs the full gates itself
    after the fix wave, skip this step and report the caller's result (see Verification Gate).
-9. **Output**: produce the review report in the format below.
+10. **Output**: produce the review report in the format below.
 
 ## Parallel Reviewer Agents
 
-After loading context (step 2), spawn all three simultaneously. Each receives: the diff, the
-`AGENTS.md` / `CLAUDE.md` content that governs the changed directories, and the spec if there is
-one.
+After loading context (step 2), spawn them simultaneously: Reviewers 1–3 always, Reviewer 4 when
+the diff touches UI code. Each receives: the diff, the `AGENTS.md` / `CLAUDE.md` content that
+governs the changed directories, the host's lessons file when it keeps one, and the spec if there
+is one.
 
 ### Reviewer 1 — Architecture & conventions `model: "opus"`
 **Role**: You review structural correctness against the rules this repository documents for
@@ -90,7 +95,8 @@ endpoint and every non-public entry point; input validated at the boundary; inje
 (SQL, command, template, path); secrets, tokens and credentials never hard-coded, logged or
 committed; PII kept out of logs; schema migrations reviewed for scope and for a working
 rollback; retried or asynchronous work idempotent; error responses that do not disclose more
-than they must.
+than they must — sign-in, sign-up and password-reset responses never reveal whether an account
+exists.
 **Produces**: Security findings (Critical / High / Medium / Low).
 
 ### Reviewer 3 — Tests & quality `model: "opus"`
@@ -102,6 +108,18 @@ each other and of ordering; no `.only`, skipped tests, or debug output left behi
 unreachable branches and commented-out blocks; logic duplicated from somewhere that already has
 it; error paths handled rather than swallowed.
 **Produces**: Test and quality findings (Critical / High / Medium / Low).
+
+### Reviewer 4 — UI (only when the diff touches UI code) `model: "opus"`
+**Role**: You review user-facing interface code. You do not review backend architecture or
+security.
+**Scope**: the server/client boundary, where the host's UI framework has one — each client-side
+component justified by interactivity or a browser API; the host's design-system rules and tokens
+rather than hard-coded colours, sizes or spacing; no hard-coded user-facing string where the host
+localises its UI; calls to the host's API through its typed client where it has one, never a raw
+request; dialogs that submit on Cmd/Ctrl+Enter and close on Escape, unless the host documents
+otherwise; loading, error and empty states for every view that fetches; forms built the way the
+host's conventions name.
+**Produces**: UI findings (Critical / High / Medium / Low).
 
 ## Verification Gate (MANDATORY)
 
@@ -162,6 +180,7 @@ declaration, a spec requirement not built.}
 - [ ] No database column or table renamed or removed (additive only)
 - [ ] No exported type or function signature broken
 - [ ] No configuration key renamed without a fallback
+- [ ] No service or container identifier renamed
 - [ ] Deprecation path provided where a break was unavoidable
 
 ## Checklist
@@ -180,8 +199,8 @@ declaration, a spec requirement not built.}
 
 ## Rules
 
-The host's documented rules are the standard — the root `AGENTS.md` / `CLAUDE.md` and the
-nearest one to each changed directory. A finding that cites no documented rule and no spec
+The host's documented rules are the standard — the root `AGENTS.md` / `CLAUDE.md`, the nearest
+one to each changed directory, and the host's lessons file. A finding that cites no documented rule and no spec
 requirement is at most **Low**, and says so.
 
 **A fix wave stays inside the spec's scope.** When the review is followed by fixes, they touch the
