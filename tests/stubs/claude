@@ -168,7 +168,7 @@ printf '%s|%s\n' "${phase:-closing:$step}" \
 
 # Whether the prompt asks this session for the full gates, keyed the same way, so a case can assert
 # that phases run only their targeted tests and the full gates run once, in the review step.
-if printf '%s\n' "$prompt" | grep -q 'run-gates'; then gating=full; else gating=targeted; fi
+if grep -q 'run-gates' <<<"$prompt"; then gating=full; else gating=targeted; fi
 printf '%s|%s\n' "${phase:-closing:$step}" "$gating" >> "$LOOP_TEST_DIR/gating.txt"
 
 # APPEND, ONE LINE PER SESSION, so a session that never ran is distinguishable from one that did:
